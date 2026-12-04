@@ -1,3 +1,4 @@
+#include <algorithm>
 #include <iostream>
 #include <string>
 #include <vector>
@@ -22,6 +23,10 @@ int daysLeft(const Subject& s) {
     return (int)(difftime(examTime, now) / (60 * 60 * 24));
 }
 
+bool closerExam(const Subject& a, const Subject& b) {
+    return daysLeft(a) < daysLeft(b);
+}
+
 void addSubject(vector<Subject>& subjects) {
     Subject s;
     cout << "Subject name: ";
@@ -34,6 +39,7 @@ void addSubject(vector<Subject>& subjects) {
     cout << "Exam year (e.g. 2027): ";
     cin >> s.year;
     subjects.push_back(s);
+    sort(subjects.begin(), subjects.end(), closerExam);
     cout << "Subject added!" << endl;
 }
 
@@ -53,7 +59,7 @@ int main() {
     int choice = 0;
 
     while (choice != 3) {
-        cout << "\n=== Study Planner ===" << endl;
+        cout << "\n=== Study Planner v2 ===" << endl;
         cout << "1. Add subject" << endl;
         cout << "2. View subjects" << endl;
         cout << "3. Exit" << endl;
