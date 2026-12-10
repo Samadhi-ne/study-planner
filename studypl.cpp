@@ -10,6 +10,8 @@ struct Subject {
     int day;
     int month;
     int year;
+    int totalTopics;
+    int doneTopics;
 };
 
 int daysLeft(const Subject& s) {
@@ -38,6 +40,9 @@ void addSubject(vector<Subject>& subjects) {
     cin >> s.month;
     cout << "Exam year (e.g. 2027): ";
     cin >> s.year;
+    cout << "Number of topics: ";
+    cin >> s.totalTopics;
+    s.doneTopics = 0;
     subjects.push_back(s);
     sort(subjects.begin(), subjects.end(), closerExam);
     cout << "Subject added!" << endl;
@@ -49,25 +54,55 @@ void showSubjects(const vector<Subject>& subjects) {
         return;
     }
     for (size_t i = 0; i < subjects.size(); i++) {
+        int percent = 0;
+        if (subjects[i].totalTopics > 0) {
+            percent = subjects[i].doneTopics * 100 / subjects[i].totalTopics;
+        }
         cout << i + 1 << ". " << subjects[i].name
-             << " - " << daysLeft(subjects[i]) << " days left" << endl;
+             << " - " << daysLeft(subjects[i]) << " days left"
+             << " - " << subjects[i].doneTopics << "/"
+             << subjects[i].totalTopics << " topics (" << percent << "%)" << endl;
     }
+}
+
+void markTopicDone(vector<Subject>& subjects) {
+    if (subjects.empty()) {
+        cout << "No subjects yet." << endl;
+        return;
+    }
+    showSubjects(subjects);
+    cout << "Which subject number? ";
+    int n;
+    cin >> n;
+    if (n < 1 || n > (int)subjects.size()) {
+        cout << "Invalid number." << endl;
+        return;
+    }
+    Subject& s = subjects[n - 1];
+    if (s.doneTopics >= s.totalTopics) {
+        cout << "All topics already done!" << endl;
+        return;
+    }
+    s.doneTopics++;
+    cout << "Topic marked done!" << endl;
 }
 
 int main() {
     vector<Subject> subjects;
     int choice = 0;
 
-    while (choice != 3) {
-        cout << "\n=== Study Planner v2 ===" << endl;
+    while (choice != 4) {
+        cout << "\n=== Study Planner v3 ===" << endl;
         cout << "1. Add subject" << endl;
         cout << "2. View subjects" << endl;
-        cout << "3. Exit" << endl;
+        cout << "3. Mark topic done" << endl;
+        cout << "4. Exit" << endl;
         cout << "Choose: ";
         cin >> choice;
 
         if (choice == 1) addSubject(subjects);
         else if (choice == 2) showSubjects(subjects);
+        else if (choice == 3) markTopicDone(subjects);
     }
 
     cout << "Goodbye!" << endl;
