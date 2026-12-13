@@ -1,4 +1,5 @@
 #include <algorithm>
+#include <iomanip>
 #include <iostream>
 #include <string>
 #include <vector>
@@ -87,22 +88,49 @@ void markTopicDone(vector<Subject>& subjects) {
     cout << "Topic marked done!" << endl;
 }
 
+void suggestStudy(const vector<Subject>& subjects) {
+    if (subjects.empty()) {
+        cout << "No subjects yet." << endl;
+        return;
+    }
+    const double HOURS_PER_TOPIC = 2.0;
+    cout << fixed << setprecision(1);
+    for (size_t i = 0; i < subjects.size(); i++) {
+        int remaining = subjects[i].totalTopics - subjects[i].doneTopics;
+        int days = daysLeft(subjects[i]);
+        cout << i + 1 << ". " << subjects[i].name << ": ";
+        if (remaining <= 0) {
+            cout << "all topics done!" << endl;
+        } else if (days <= 0) {
+            cout << "exam is today or very soon, " << remaining
+                 << " topics still left!" << endl;
+        } else {
+            double hoursNeeded = remaining * HOURS_PER_TOPIC;
+            double perDay = hoursNeeded / days;
+            cout << remaining << " topics left, study about "
+                 << perDay << " hours per day" << endl;
+        }
+    }
+}
+
 int main() {
     vector<Subject> subjects;
     int choice = 0;
 
-    while (choice != 4) {
-        cout << "\n=== Study Planner v3 ===" << endl;
+    while (choice != 5) {
+        cout << "\n=== Study Planner v4 ===" << endl;
         cout << "1. Add subject" << endl;
         cout << "2. View subjects" << endl;
         cout << "3. Mark topic done" << endl;
-        cout << "4. Exit" << endl;
+        cout << "4. Study suggestions" << endl;
+        cout << "5. Exit" << endl;
         cout << "Choose: ";
         cin >> choice;
 
         if (choice == 1) addSubject(subjects);
         else if (choice == 2) showSubjects(subjects);
         else if (choice == 3) markTopicDone(subjects);
+        else if (choice == 4) suggestStudy(subjects);
     }
 
     cout << "Goodbye!" << endl;
