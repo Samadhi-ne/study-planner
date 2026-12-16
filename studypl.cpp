@@ -1,4 +1,5 @@
 #include <algorithm>
+#include <fstream>
 #include <iomanip>
 #include <iostream>
 #include <string>
@@ -113,12 +114,36 @@ void suggestStudy(const vector<Subject>& subjects) {
     }
 }
 
+void saveSubjects(const vector<Subject>& subjects) {
+    ofstream file("subjects.txt");
+    for (size_t i = 0; i < subjects.size(); i++) {
+        file << subjects[i].name << "\n"
+             << subjects[i].day << " " << subjects[i].month << " "
+             << subjects[i].year << " " << subjects[i].totalTopics << " "
+             << subjects[i].doneTopics << "\n";
+    }
+}
+
+void loadSubjects(vector<Subject>& subjects) {
+    ifstream file("subjects.txt");
+    if (!file) return;
+    Subject s;
+    while (getline(file, s.name)) {
+        if (!(file >> s.day >> s.month >> s.year
+                   >> s.totalTopics >> s.doneTopics)) break;
+        file.ignore();
+        subjects.push_back(s);
+    }
+    sort(subjects.begin(), subjects.end(), closerExam);
+}
+
 int main() {
     vector<Subject> subjects;
+    loadSubjects(subjects);
     int choice = 0;
 
     while (choice != 5) {
-        cout << "\n=== Study Planner v4 ===" << endl;
+        cout << "\n=== Study Planner v5 ===" << endl;
         cout << "1. Add subject" << endl;
         cout << "2. View subjects" << endl;
         cout << "3. Mark topic done" << endl;
@@ -127,9 +152,15 @@ int main() {
         cout << "Choose: ";
         cin >> choice;
 
-        if (choice == 1) addSubject(subjects);
+        if (choice == 1) {
+            addSubject(subjects);
+            saveSubjects(subjects);
+        }
         else if (choice == 2) showSubjects(subjects);
-        else if (choice == 3) markTopicDone(subjects);
+        else if (choice == 3) {
+            markTopicDone(subjects);
+            saveSubjects(subjects);
+        }
         else if (choice == 4) suggestStudy(subjects);
     }
 
