@@ -1,7 +1,9 @@
 #include <algorithm>
+#include <cstdlib>
 #include <fstream>
 #include <iomanip>
 #include <iostream>
+#include <limits>
 #include <string>
 #include <vector>
 #include <ctime>
@@ -15,6 +17,27 @@ struct Subject {
     int totalTopics;
     int doneTopics;
 };
+
+int readInt(const string& prompt, int low, int high) {
+    int value;
+    while (true) {
+        cout << prompt;
+        if (cin >> value) {
+            cin.ignore(numeric_limits<streamsize>::max(), '\n');
+            if (value >= low && value <= high) return value;
+            cout << "Please enter a number from " << low
+                 << " to " << high << "." << endl;
+        } else {
+            if (cin.eof()) {
+                cout << endl << "Input closed. Goodbye!" << endl;
+                exit(0);
+            }
+            cin.clear();
+            cin.ignore(numeric_limits<streamsize>::max(), '\n');
+            cout << "That is not a number. Try again." << endl;
+        }
+    }
+}
 
 int daysLeft(const Subject& s) {
     time_t now = time(0);
@@ -34,16 +57,15 @@ bool closerExam(const Subject& a, const Subject& b) {
 void addSubject(vector<Subject>& subjects) {
     Subject s;
     cout << "Subject name: ";
-    cin.ignore();
     getline(cin, s.name);
-    cout << "Exam day (1-31): ";
-    cin >> s.day;
-    cout << "Exam month (1-12): ";
-    cin >> s.month;
-    cout << "Exam year (e.g. 2027): ";
-    cin >> s.year;
-    cout << "Number of topics: ";
-    cin >> s.totalTopics;
+    if (s.name.empty()) {
+        cout << "Name cannot be empty." << endl;
+        return;
+    }
+    s.day = readInt("Exam day (1-31): ", 1, 31);
+    s.month = readInt("Exam month (1-12): ", 1, 12);
+    s.year = readInt("Exam year (e.g. 2027): ", 2026, 2100);
+    s.totalTopics = readInt("Number of topics (1-200): ", 1, 200);
     s.doneTopics = 0;
     subjects.push_back(s);
     sort(subjects.begin(), subjects.end(), closerExam);
@@ -73,13 +95,7 @@ void markTopicDone(vector<Subject>& subjects) {
         return;
     }
     showSubjects(subjects);
-    cout << "Which subject number? ";
-    int n;
-    cin >> n;
-    if (n < 1 || n > (int)subjects.size()) {
-        cout << "Invalid number." << endl;
-        return;
-    }
+    int n = readInt("Which subject number? ", 1, (int)subjects.size());
     Subject& s = subjects[n - 1];
     if (s.doneTopics >= s.totalTopics) {
         cout << "All topics already done!" << endl;
@@ -87,6 +103,17 @@ void markTopicDone(vector<Subject>& subjects) {
     }
     s.doneTopics++;
     cout << "Topic marked done!" << endl;
+}
+
+void deleteSubject(vector<Subject>& subjects) {
+    if (subjects.empty()) {
+        cout << "No subjects yet." << endl;
+        return;
+    }
+    showSubjects(subjects);
+    int n = readInt("Which subject number to delete? ", 1, (int)subjects.size());
+    cout << "Deleted " << subjects[n - 1].name << "." << endl;
+    subjects.erase(subjects.begin() + (n - 1));
 }
 
 void suggestStudy(const vector<Subject>& subjects) {
@@ -142,15 +169,15 @@ int main() {
     loadSubjects(subjects);
     int choice = 0;
 
-    while (choice != 5) {
-        cout << "\n=== Study Planner v5 ===" << endl;
+    while (choice != 6) {
+        cout << "\n=== Study Planner v6 ===" << endl;
         cout << "1. Add subject" << endl;
         cout << "2. View subjects" << endl;
         cout << "3. Mark topic done" << endl;
         cout << "4. Study suggestions" << endl;
-        cout << "5. Exit" << endl;
-        cout << "Choose: ";
-        cin >> choice;
+        cout << "5. Delete subject" << endl;
+        cout << "6. Exit" << endl;
+        choice = readInt("Choose: ", 1, 6);
 
         if (choice == 1) {
             addSubject(subjects);
@@ -162,6 +189,10 @@ int main() {
             saveSubjects(subjects);
         }
         else if (choice == 4) suggestStudy(subjects);
+        else if (choice == 5) {
+            deleteSubject(subjects);
+            saveSubjects(subjects);
+        }
     }
 
     cout << "Goodbye!" << endl;
